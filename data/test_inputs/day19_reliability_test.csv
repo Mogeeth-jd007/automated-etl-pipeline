@@ -1,0 +1,5 @@
+product_id,product_name,quantity,unit_price
+PR001,Laptop,10,55000
+PR002,Keyboard,25,1500
+PR003,Mouse,40,750
+PR004,Monitor,15,12000

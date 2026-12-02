@@ -99,8 +99,8 @@ def test_dirty_dataset_pipeline(tmp_path, monkeypatch):
 
     # Run dirty retail pipeline
     main.run_pipeline(
-        dataset_name="retail",
-        input_file="retail_sales_test.csv"
+	dataset_name="retail",
+	input_file="../test_inputs/retail_sales_test.csv"
     )
 
     files = validate.load_dataset_config(
@@ -112,8 +112,7 @@ def test_dirty_dataset_pipeline(tmp_path, monkeypatch):
     )
 
     warning_df = pd.read_csv(
-        processed_dir / files["warnings"]
-    )
+        processed_dir / files["warnings"]    )
 
     rejected_df = pd.read_csv(
         rejected_dir / files["rejected"]
