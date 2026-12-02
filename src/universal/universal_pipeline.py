@@ -7,6 +7,7 @@ import pandas as pd
 from .universal_extract import extract_universal
 from .universal_transform import transform_universal
 from .universal_validate import validate_universal
+from .validation_config import resolve_dataset_validation_config
 from .universal_load import load_universal
 
 from .report_generator import (
@@ -675,18 +676,59 @@ def run_universal_pipeline(input_file):
             and "SCORING_CONFIGURATION" in RETRY_SAFE_STAGES
         )
 
+
         # ====================================================
         # STEP 4: VALIDATION CONFIGURATION
         # ====================================================
 
         pipeline_config = load_config()
 
-        validation_config = pipeline_config.get(
+        global_validation_config = pipeline_config.get(
             "universal_validation",
             {}
         )
 
+        dataset_profiles = pipeline_config.get(
+            "datasets",
+            {}
+        )
+
+        # Retrieve dataset-specific configuration.
+
+        dataset_profile = {}
+
+        if isinstance(dataset_profiles, dict):
+            dataset_profile = dataset_profiles.get(
+                dataset_name,
+                {}
+            )
+
+        dataset_overrides = {}
+
+        if isinstance(dataset_profile, dict):
+            dataset_overrides = dataset_profile.get(
+                "universal_validation",
+                {}
+            )
+
+        # Resolve global and dataset-specific configuration.
+
+        validation_config = resolve_dataset_validation_config(
+            dataset_name=dataset_name,
+            global_validation_config=global_validation_config,
+            dataset_profiles=dataset_profiles
+        )
+
+        # Preserve backward compatibility:
+        # If no explicit configuration exists, pass an empty
+        # dictionary and let the validation engine apply defaults.
+
+        if not global_validation_config and not dataset_overrides:
+            validation_config = {}
+
         date_validation_config = load_date_validation_config()
+
+
 
         # ====================================================
         # STEP 5: VALIDATION

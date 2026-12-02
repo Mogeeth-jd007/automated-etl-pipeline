@@ -86,7 +86,7 @@ def validate_universal(
         )
 
     # Resolve date-validation configuration.
-    # Explicit function arguments take precedence over config.json.
+    # Explicit function arguments take precedence over configuration.
 
     configured_no_future_columns = (
         validation_settings["dates"].get(
@@ -99,6 +99,34 @@ def validate_universal(
         no_future_columns
         if no_future_columns is not None
         else configured_no_future_columns
+    )
+
+    # Resolve configurable duplicate keys.
+    # Explicit function arguments take precedence over configuration.
+
+    configured_key_columns = validation_settings["duplicates"].get(
+        "key_columns",
+        []
+    )
+
+    effective_key_columns = (
+        key_columns
+        if key_columns is not None
+        else configured_key_columns
+    )
+
+    # Resolve configurable numeric ranges.
+    # Explicit function arguments take precedence over configuration.
+
+    configured_numeric_ranges = validation_settings["numeric"].get(
+        "ranges",
+        {}
+    )
+
+    effective_numeric_ranges = (
+        numeric_ranges
+        if numeric_ranges is not None
+        else configured_numeric_ranges
     )
 
     # STEP 2: Protect generated columns.
@@ -151,7 +179,7 @@ def validate_universal(
 
         duplicate_result = validate_duplicates(
             df,
-            key_columns=key_columns,
+            key_columns=effective_key_columns,
             excluded_columns=excluded_columns
         )
 
@@ -200,7 +228,7 @@ def validate_universal(
         numeric_result = validate_numeric_values(
             df,
             schema=schema,
-            numeric_ranges=numeric_ranges,
+            numeric_ranges=effective_numeric_ranges,
             excluded_columns=excluded_columns,
             iqr_multiplier=iqr_multiplier,
             min_samples=min_samples
